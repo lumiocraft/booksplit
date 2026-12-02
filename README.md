@@ -62,3 +62,7 @@ Amber accent: amber means steady focus and pacing. Warm charcoal background, sol
 ## License
 
 MIT, see `LICENSE`.
+
+---
+
+Made by Lumiocraft - https://github.com/lumiocraft
