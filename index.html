@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumio Booksplit</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f0a63c'/%3E%3Crect x='7' y='8' width='18' height='4' fill='%231a0f05'/%3E%3Crect x='7' y='15' width='12' height='4' fill='%231a0f05'/%3E%3Crect x='7' y='22' width='15' height='3' fill='%231a0f05'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;accent-color:var(--acc);--bg:#1c1b19;--card:#262421;--line:#403c36;--tx:#f1ede6;--mut:#a69f94;--acc:#f0a63c;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{padding:20px 28px;border-bottom:1px solid var(--line)}h1{margin:0;font-size:22px}h1 span{color:var(--acc)}header p{margin:4px 0 0;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(320px,460px) 1fr;gap:20px;padding:18px 28px 36px}@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;color:var(--mut);font-size:13px;margin:8px 0 4px}
+textarea,input{width:100%;background:#141311;color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit}
+textarea{min-height:190px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}.days label{display:inline-flex;gap:5px;align-items:center;margin:4px 10px 0 0;color:var(--tx)}.days input{width:auto}
+.btn{background:var(--acc);color:#1a0f05;border:0;border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}.btn.ghost{background:none;color:var(--tx);border:1px solid var(--line)}.btn.small{padding:5px 10px;font-size:13px}
+.msg{border-radius:10px;padding:8px 12px;margin:6px 0;font-size:14px;background:#2a2112;border:1px solid #5a4217;color:var(--warn)}.msg.err{background:#2c1517;border-color:#6a2a30;color:#ff9fa8}
+.sum{color:var(--mut);margin:0 0 10px}.day{display:flex;gap:14px;border-top:1px solid var(--line);padding:9px 0}.day:first-of-type{border-top:0}
+.dt{min-width:108px;color:var(--mut)}.dt b{color:var(--tx);display:block}.tk{flex:1}.tk div{margin-bottom:2px}.bar{height:5px;border-radius:3px;background:#141311;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.pg{color:var(--acc)}footer{padding:0 28px 30px;color:var(--mut);font-size:13px}
+@media print{body{background:#fff;color:#000}header p,.form,footer,.btn{display:none}main{display:block}.card{background:#fff;border-color:#999}.pg,.dt{color:#000}.bar{border:1px solid #999}.bar i{background:#555}}
+</style></head><body>
+<header><h1>Lumio <span>Booksplit</span></h1><p>Split your reading list over the days you have before a deadline. Runs offline in this page.</p></header>
+<main>
+<section class="form">
+<div class="card"><label style="margin-top:0">Reading list (one per line)</label>
+<textarea id="src" spellcheck="false" placeholder="Title | pages | effort (optional) | pages done (optional)"></textarea>
+<p style="margin:8px 0 0"><button class="btn ghost small" id="demo">Load example</button> <button class="btn ghost small" id="clear">Clear</button></p><div id="perr"></div></div>
+<div class="card"><b>Dates</b><div class="row"><div><label>Start</label><input id="start" type="date"></div><div><label>Deadline</label><input id="end" type="date"></div></div>
+<label>Days off every week</label><div class="days" id="off"></div>
+<label>Other days off (YYYY-MM-DD, comma separated)</label><input id="offd" placeholder="2026-12-24, 2026-12-25">
+<label>Most effort-pages you can do in one day (optional)</label><input id="cap" type="number" min="1" max="1000" placeholder="e.g. 40"></div>
+</section>
+<section id="out"></section>
+</main>
+<footer>Runs offline in your browser. Nothing is uploaded. Effort is a multiplier: 1 is a normal page, 2 means a page takes twice as long. MIT licence.</footer>
+<script src="src/plan.js"></script>
+<script>
+var R=Booksplit,$=function(i){return document.getElementById(i)},KEY='lumio-booksplit-v1',cur=null;
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+[1,2,3,4,5,6,0].forEach(function(d){var l=document.createElement('label');l.innerHTML='<input type="checkbox" value="'+d+'"> '+R.DAY_NAMES[d].slice(0,3);l.firstChild.onchange=run;$('off').appendChild(l)});
+var EX='# Title | pages | effort (1 = normal) | pages already done\nIntro to Psychology, ch. 1-4 | 96\nStatistics textbook, ch. 5-7 | 70 | 2\nCase study pack | 45 | 1.5 | 10\nEssay: The Wealth of Nations (extract) | 30 | 2\n';
+function run(){var p=R.parse($('src').value),o=$('out');
+ $('perr').innerHTML=p.errors.slice(0,8).map(function(e){return'<div class="msg err">Line '+e.line+': '+esc(e.msg)+'</div>'}).join('');
+ if(!p.items.length){o.innerHTML='<div class="card">Add your readings on the left, or press <b>Load example</b>.</div>';cur=null;return}
+ var offDays=[].filter.call(document.querySelectorAll('#off input'),function(x){return x.checked}).map(function(x){return+x.value});
+ var offDates=$('offd').value.split(/[,\s]+/).filter(Boolean),badDates=offDates.filter(function(d){return R.parseDate(d)===null});
+ var r;try{r=R.plan(p.items,{start:$('start').value,end:$('end').value,offDays:offDays,offDates:offDates,maxEffort:+$('cap').value||0})}catch(e){o.innerHTML='<div class="msg err">'+esc(e.message)+'</div>';cur=null;return}
+ var h='';if(badDates.length)h+='<div class="msg">Ignored dates that are not YYYY-MM-DD: '+badDates.slice(0,5).map(esc).join(', ')+'</div>';
+ r.warnings.forEach(function(w){h+='<div class="msg">'+esc(w)+'</div>'});
+ if(!r.days.length){h+='<div class="card">Nothing left to schedule.</div>';o.innerHTML=h;cur=null;return}
+ var tot=r.days.reduce(function(a,d){return a+d.pages},0),max=r.maxEffort||1;
+ h+='<div class="card"><p class="sum">'+tot+' pages over '+r.days.length+' study days. <button class="btn small" id="ics" style="float:right">Download .ics</button> <button class="btn ghost small" id="prt" style="float:right;margin-right:8px">Print</button></p>';
+ r.days.forEach(function(d){h+='<div class="day"><div class="dt"><b>'+esc(R.DAY_NAMES[d.weekday].slice(0,3))+' '+esc(d.date)+'</b>'+d.pages+' pages</div><div class="tk">'+d.tasks.map(function(k){return'<div>'+esc(k.title)+' <span class="pg">p. '+(k.from===k.to?k.from:k.from+'-'+k.to)+'</span></div>'}).join('')+'<div class="bar"><i style="width:'+Math.round(d.effort/max*100)+'%"></i></div></div></div>'});
+ h+='</div>';o.innerHTML=h;cur=r;$('ics').onclick=dl;$('prt').onclick=function(){window.print()};
+ try{localStorage.setItem(KEY,JSON.stringify({src:$('src').value,start:$('start').value,end:$('end').value,offd:$('offd').value,cap:$('cap').value,off:offDays}))}catch(e){}}
+function dl(){if(!cur)return;var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([R.toICS(cur,new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''))],{type:'text/calendar'}));a.download='reading-plan.ics';a.click()}
+['src','start','end','offd','cap'].forEach(function(i){$(i).addEventListener('input',run)});
+$('demo').onclick=function(){$('src').value=EX;if(!$('end').value){var d=new Date();d.setDate(d.getDate()+13);$('end').value=ymd(d)}run()};
+$('clear').onclick=function(){$('src').value='';run()};
+$('start').value=ymd(new Date());
+var st;try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(st&&st.src){$('src').value=st.src;$('start').value=st.start||$('start').value;$('end').value=st.end||'';$('offd').value=st.offd||'';$('cap').value=st.cap||'';(st.off||[]).forEach(function(d){var c=document.querySelector('#off input[value="'+(+d)+'"]');if(c)c.checked=true})}
+run();
+</script></body></html>
