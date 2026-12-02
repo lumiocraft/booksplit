@@ -117,3 +117,10 @@ test('ics has one all-day event per day with escaped text', () => {
   assert.ok(ics.includes('Smith\\, A\\; "Intro" p.1-2'));
   assert.ok(ics.endsWith('END:VCALENDAR\r\n'));
 });
+
+test('ics without an explicit stamp writes a valid DTSTAMP', () => {
+  const r = P.plan(P.parse('A | 4').items, { start: '2026-12-01', end: '2026-12-02' });
+  const ics = P.toICS(r);
+  const m = ics.match(/DTSTAMP:(\d{8}T\d{6}Z)/);
+  assert.ok(m, 'DTSTAMP must be a UTC timestamp, got: ' + (ics.match(/DTSTAMP:.*/) || ['none'])[0]);
+});
