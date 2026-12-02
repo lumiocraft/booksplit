@@ -1,4 +1,4 @@
-/* Lumio Booksplit core. Pure functions, no DOM, no network. Browser and Node. */
+/* Booksplit core. Pure functions, no DOM, no network. Browser and Node. */
 (function (root) {
   'use strict';
 
@@ -86,11 +86,11 @@
   function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
   function toICS(result, stamp) {
     stamp = stamp || new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Lumio//Booksplit//EN', 'CALSCALE:GREGORIAN'], n = 0;
+    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Booksplit//EN', 'CALSCALE:GREGORIAN'], n = 0;
     result.days.forEach(function (d) {
       var t = parseDate(d.date), next = fmtDate(t + DAY).replace(/-/g, '');
       var sum = 'Read: ' + d.tasks.map(function (k) { return k.title + ' p.' + (k.from === k.to ? k.from : k.from + '-' + k.to); }).join('; ');
-      L.push('BEGIN:VEVENT', 'UID:booksplit-' + (++n) + '-' + d.date.replace(/-/g, '') + '@lumio', 'DTSTAMP:' + stamp,
+      L.push('BEGIN:VEVENT', 'UID:booksplit-' + (++n) + '-' + d.date.replace(/-/g, '') + '@booksplit', 'DTSTAMP:' + stamp,
         'DTSTART;VALUE=DATE:' + d.date.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + next, 'SUMMARY:' + icsEscape(sum.slice(0, 200)), 'END:VEVENT');
     });
     L.push('END:VCALENDAR');

@@ -1,4 +1,4 @@
-# Lumio Booksplit
+# Booksplit
 
 Give it a reading list and a deadline. It splits the pages over the days you actually have, skips your days off, and tells you what to read each day. One HTML page, no install, nothing uploaded.
 
