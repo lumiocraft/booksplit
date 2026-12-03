@@ -6,7 +6,7 @@ Give it a reading list and a deadline. It splits the pages over the days you act
 
 ## Why this exists
 
-A GitHub search for reading planners finds a handful of tiny repos with no stars and no tests, and none that handles several readings of different difficulty with days off and a calendar export. Booksplit does that. It is a small tool, and it does one job.
+A GitHub search for reading planners turns up tools that plan one book or one deadline. Booksplit handles several readings of different difficulty, skips your days off, and exports a calendar. It is a small tool, and it does one job.
 
 ## Use it
 
@@ -42,7 +42,7 @@ If you set a daily limit and the plan needs more, it shows a warning. It does no
 node --test
 ```
 
-Needs Node 20 or newer. 15 tests cover parsing, every page scheduled exactly once and in order, even spread, days off, effort, progress, the daily limit, bad dates, the date limit and the `.ics` text.
+Needs Node 20 or newer. 16 tests cover parsing, every page scheduled exactly once and in order, even spread, days off, effort, progress, the daily limit, bad dates, the date limit and the `.ics` text.
 
 ## Honest limits
 
